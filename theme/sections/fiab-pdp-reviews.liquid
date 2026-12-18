@@ -1,0 +1,837 @@
+<section class="reviews-{{ section.id }}" id="reviews">
+  <style>
+    /* Fonts are declared globally in assets/styles.css */
+
+    /* ============================================================
+       Reviews — reflow grid. Each repeating row is its own grid (per
+       the house idiom), so row rules stay full-bleed while the
+       content sits on the grid.
+
+       Desktop (>=768px), 12-col — from pdp/styles.css:
+         head-left col1 span 2 · pager right-aligned to the col12 edge
+         review: name col3 span 2 · body col5 span 2
+       Mobile (<768px), 4-col — from Figma 290:8806:
+         head-left col1 · pager top-right, count on its own line
+         review: name col1 span 2 (168px) · body col3 span 2 (167px)
+       ============================================================ */
+    .reviews-{{ section.id }} {
+      background-color: #f6f2ee;
+      padding-top: var(--fiab-section-gap);   /* standard section gap — token in assets/styles.css */
+      color: #111;
+    }
+    .reviews-{{ section.id }} * { box-sizing: border-box; margin: 0; padding: 0; }
+    .reviews-{{ section.id }} a { color: #111; text-decoration: none; }
+    .reviews-{{ section.id }} .u { text-decoration: underline; text-underline-offset: 3px; }
+    .reviews-{{ section.id }} .star { font-size: 9px; line-height: 1; }
+
+    /* Shared row grid */
+    .reviews-{{ section.id }} .head,
+    .reviews-{{ section.id }} .review {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      column-gap: 16px;
+      padding-inline: 32px;
+      align-items: start;
+    }
+
+    /* Header row */
+    .reviews-{{ section.id }} .head {
+      margin-bottom: 48px;
+      font-family: var(--fiab-font-mono);
+      font-size: 10px; line-height: 1.25;
+    }
+    .reviews-{{ section.id }} .head-left { grid-column: 1 / span 2; }
+    .reviews-{{ section.id }} .head-left .label { text-transform: uppercase; margin-bottom: 12px; }
+    .reviews-{{ section.id }} .head-left .rv-rating { margin-bottom: 12px; }
+    /* .write carries the global .cta; type lives in styles.css. */
+    /* Pager right-aligns to the col12 edge */
+    .reviews-{{ section.id }} .pager {
+      grid-column: 9 / span 4;
+      justify-self: end;
+      display: flex; align-items: center; gap: 16px;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    /* Was a permanent dim on .prev, which is correct only on the first page.
+       The script moves the class as the pager runs; page 1 renders with it on
+       .prev, so the resting state is unchanged. */
+    .reviews-{{ section.id }} .reviews__disabled { color: rgba(0,0,0,.5); }
+
+    /* Pages of three. The inactive ones leave the flow rather than stacking on
+       top of each other — review bodies vary enough in length that stacking
+       would hold the section open at the tallest page's height. */
+    .reviews-{{ section.id }} .reviews__page.is-hidden { display: none; }
+    .reviews-{{ section.id }} .reviews__page.is-entering {
+      animation: fiab-reviews-in 200ms ease both;
+    }
+    @keyframes fiab-reviews-in { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reviews-{{ section.id }} .reviews__page.is-entering { animation: none; }
+    }
+
+    /* Review rows */
+    .reviews-{{ section.id }} .review {
+      padding-block: 16px;
+      border-top: 1px solid rgba(0,0,0,.12);
+      font-family: var(--fiab-font-mono);
+      font-size: 10px; line-height: 1.25;
+    }
+    .reviews-{{ section.id }} .review .meta { grid-column: 3 / span 2; }
+    .reviews-{{ section.id }} .review .body { grid-column: 5 / span 2; }
+    .reviews-{{ section.id }} .review .name { text-transform: uppercase; margin-bottom: 4px; }
+    .reviews-{{ section.id }} .review .rv-stars .star { letter-spacing: 2px; }
+    /* Shopper's photo: the column after the body, one column wide, cropped
+       square whatever shape was uploaded. */
+    .reviews-{{ section.id }} .review .photo { grid-column: 7 / span 1; min-width: 0; }
+    .reviews-{{ section.id }} .review .photo img {
+      display: block;
+      width: 100%; height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    /* ---- Mobile: 4-col, gutter 8px, margin 16px, mobile type scale ---- */
+    @media (max-width: 767.98px) {
+      .reviews-{{ section.id }} .head,
+      .reviews-{{ section.id }} .review {
+        grid-template-columns: repeat(4, 1fr);
+        column-gap: 8px;
+        padding-inline: 16px;
+        font-size: 8px;
+      }
+      .reviews-{{ section.id }} .head { margin-bottom: 32px; }
+      .reviews-{{ section.id }} .head-left { grid-column: 1 / span 2; }
+      .reviews-{{ section.id }} .head-left .label { margin-bottom: 8px; }
+      .reviews-{{ section.id }} .head-left .rv-rating { margin-bottom: 8px; }
+      /* .cta sets 10px on the element, so the mobile step-down needs to be explicit */
+      .reviews-{{ section.id }} .head-left .write { font-size: 8px; }
+      /* PREVIOUS + NEXT on the label line, count on its own line below */
+      .reviews-{{ section.id }} .pager {
+        grid-column: 3 / span 2;
+        justify-self: end;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .reviews-{{ section.id }} .pager .count { flex: 0 0 100%; text-align: right; }
+      /* Name/stars and body stay side by side at 2 + 2 columns */
+      .reviews-{{ section.id }} .review .meta { grid-column: 1 / span 2; }
+      .reviews-{{ section.id }} .review .body { grid-column: 3 / span 2; }
+      /* All four columns are taken by name + body, so the photo drops to the
+         next row under the body's first column, still one column wide. */
+      .reviews-{{ section.id }} .review .photo { grid-column: 3 / span 1; margin-top: 8px; }
+    }
+
+    /* ============================================================
+       Write-a-review form. Its own grid row, like the header and the
+       review rows, and it borrows a review row's columns so the form
+       reads as the row it is about to become: name and rating in the
+       meta columns, the writing in the body columns.
+
+       Self-contained, mobile block included, so it can be lifted out
+       without touching a rule above it.
+       ============================================================ */
+    .reviews-{{ section.id }} .rv-form {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      column-gap: 16px;
+      padding-inline: 32px;
+      padding-block: 16px;
+      border-top: 1px solid rgba(0,0,0,.12);
+      align-items: start;
+      font-family: var(--fiab-font-mono);
+      font-size: 10px; line-height: 1.25;
+    }
+    /* `display: grid` above outranks what `hidden` asks for on its own. */
+    .reviews-{{ section.id }} .rv-form[hidden] { display: none; }
+    .reviews-{{ section.id }} .rv-form.is-entering { animation: fiab-reviews-in 200ms ease both; }
+    @media (prefers-reduced-motion: reduce) {
+      .reviews-{{ section.id }} .rv-form.is-entering { animation: none; }
+    }
+
+    .reviews-{{ section.id }} .rv-form .rv-col-meta { grid-column: 3 / span 2; display: grid; row-gap: 16px; }
+    .reviews-{{ section.id }} .rv-form .rv-col-body { grid-column: 5 / span 2; display: grid; row-gap: 12px; }
+
+    /* The section's reset zeroes padding on everything, fields included, so the
+       writable ones ask for it back. */
+    .reviews-{{ section.id }} .rv-form fieldset { border: 0; }
+    .reviews-{{ section.id }} .rv-form legend,
+    .reviews-{{ section.id }} .rv-form .rv-label { display: block; text-transform: uppercase; margin-bottom: 8px; }
+    .reviews-{{ section.id }} .rv-form input[type="text"],
+    .reviews-{{ section.id }} .rv-form textarea {
+      -webkit-appearance: none; appearance: none;
+      width: 100%;
+      font: inherit; color: inherit;
+      background: transparent;
+      border: 0; border-bottom: 1px solid rgba(0,0,0,.36);
+      border-radius: 0;
+      padding-block: 6px;
+    }
+    .reviews-{{ section.id }} .rv-form textarea { resize: vertical; min-height: 96px; }
+    .reviews-{{ section.id }} .rv-form input[type="text"]:focus-visible,
+    .reviews-{{ section.id }} .rv-form textarea:focus-visible {
+      outline: 1px solid #111; outline-offset: 2px;
+    }
+    .reviews-{{ section.id }} .rv-form :disabled { opacity: .5; }
+
+    /* Star picker. Radios for the semantics and the keyboard, glyphs for the
+       looks — at 9px the row's stars are readable but not tappable, so these
+       are larger and padded out to a 24px target. */
+    .reviews-{{ section.id }} .rv-stars-in { position: relative; display: flex; align-items: center; gap: 4px; }
+    .reviews-{{ section.id }} .rv-stars-in input {
+      position: absolute; width: 1px; height: 1px;
+      clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+    }
+    .reviews-{{ section.id }} .rv-stars-in label { cursor: pointer; padding: 4px; line-height: 1; }
+    .reviews-{{ section.id }} .rv-stars-in label .star { font-size: 16px; opacity: .25; }
+    .reviews-{{ section.id }} .rv-stars-in input:focus-visible + label { outline: 1px solid #111; outline-offset: 2px; }
+    /* Filled from a data attribute the script sets rather than a sibling
+       selector, which would need the radios in reverse document order and send
+       the arrow keys backwards. */
+    .reviews-{{ section.id }} .rv-stars-in[data-rating="1"] label:nth-of-type(-n+1) .star,
+    .reviews-{{ section.id }} .rv-stars-in[data-rating="2"] label:nth-of-type(-n+2) .star,
+    .reviews-{{ section.id }} .rv-stars-in[data-rating="3"] label:nth-of-type(-n+3) .star,
+    .reviews-{{ section.id }} .rv-stars-in[data-rating="4"] label:nth-of-type(-n+4) .star,
+    .reviews-{{ section.id }} .rv-stars-in[data-rating="5"] label:nth-of-type(-n+5) .star { opacity: 1; }
+
+    /* Image attachment. The native file input is hidden the same way the star
+       radios are and its label is styled as the CTA, because the browser's own
+       "Choose file" button cannot be restyled to match. */
+    .reviews-{{ section.id }} .rv-image { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+    .reviews-{{ section.id }} .rv-image input[type="file"] {
+      position: absolute; width: 1px; height: 1px;
+      clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+    }
+    .reviews-{{ section.id }} .rv-image .rv-attach { cursor: pointer; }
+    .reviews-{{ section.id }} .rv-image input[type="file"]:focus-visible + .rv-attach { outline: 1px solid #111; outline-offset: 2px; }
+    .reviews-{{ section.id }} .rv-image input[type="file"]:disabled + .rv-attach { opacity: .5; cursor: default; }
+    .reviews-{{ section.id }} .rv-image .rv-file { min-width: 0; overflow-wrap: anywhere; color: rgba(0,0,0,.5); }
+    .reviews-{{ section.id }} .rv-image .rv-remove { background: none; border: 0; cursor: pointer; color: inherit; font: inherit; }
+    .reviews-{{ section.id }} .rv-image .rv-remove[hidden] { display: none; }
+
+    .reviews-{{ section.id }} .rv-form .rv-actions { display: flex; align-items: center; gap: 16px; }
+    /* `.cta` carries the type; these only undo what a button brings with it. */
+    .reviews-{{ section.id }} button.write,
+    .reviews-{{ section.id }} .rv-form .rv-submit,
+    .reviews-{{ section.id }} .rv-form .rv-cancel {
+      background: none; border: 0; cursor: pointer;
+      color: inherit; text-align: left;
+    }
+    .reviews-{{ section.id }} .rv-form .rv-status { color: rgba(0,0,0,.5); }
+    .reviews-{{ section.id }} .rv-form .rv-status.is-error { color: #111; }
+
+    /* Bot bait: offered to anything reading the markup, kept away from anyone
+       reading the page. Not `display: none`, which the better bots skip. */
+    .reviews-{{ section.id }} .rv-form .rv-hp {
+      position: absolute; left: -9999px;
+      width: 1px; height: 1px; overflow: hidden;
+    }
+    .reviews-{{ section.id }} .rv-form .rv-vh {
+      position: absolute; width: 1px; height: 1px;
+      clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+    }
+
+    @media (max-width: 767.98px) {
+      .reviews-{{ section.id }} .rv-form {
+        grid-template-columns: repeat(4, 1fr);
+        column-gap: 8px;
+        padding-inline: 16px;
+        row-gap: 16px;
+        font-size: 8px;
+      }
+      /* A review row holds name and body side by side at 2 + 2 columns, but a
+         167px textarea is not writable — the form stacks full width instead. */
+      .reviews-{{ section.id }} .rv-form .rv-col-meta,
+      .reviews-{{ section.id }} .rv-form .rv-col-body { grid-column: 1 / -1; }
+      /* Same reason as `.write`: `.cta` sets 10px on the element itself. */
+      .reviews-{{ section.id }} .rv-form .rv-submit,
+      .reviews-{{ section.id }} .rv-form .rv-cancel,
+      .reviews-{{ section.id }} .rv-form .rv-attach { font-size: 8px; }
+    }
+  </style>
+
+  {%- liquid
+    # Reviews metafield, given as "namespace.key". A bare key implies "custom".
+    assign mf_parts = section.settings.reviews_metafield | strip | split: '.'
+    if mf_parts.size > 1
+      assign mf_namespace = mf_parts[0]
+      assign mf_key = mf_parts[1]
+    else
+      assign mf_namespace = 'custom'
+      assign mf_key = mf_parts[0]
+    endif
+
+    if product != blank and mf_key != blank
+      assign mf_reviews = product.metafields[mf_namespace][mf_key].value
+    endif
+
+    # Per-product "read all reviews" link; the section setting is the fallback.
+    assign allreviews_url = section.settings.allreviews_url
+    if product.metafields.custom.all_reviews_url.value != blank
+      assign allreviews_url = product.metafields.custom.all_reviews_url.value
+    endif
+
+    # The form needs a product to attach the review to, a shopper the endpoint
+    # can identify, and no `write_url` overriding the label. Nested rather than
+    # one condition because Liquid has no parentheses to group them with. Design
+    # mode stands in for a customer, or the form could never be seen in the
+    # editor to be styled.
+    assign can_write = false
+    if product != blank and section.settings.write_url == blank
+      if customer or request.design_mode
+        assign can_write = true
+      endif
+    endif
+
+    assign per_page = 3
+    if mf_reviews != blank
+      assign total = mf_reviews.size
+    else
+      assign total = section.blocks.size
+    endif
+    # Ceiling division: the last page carries the remainder.
+    assign pages = total | plus: per_page | minus: 1 | divided_by: per_page
+  -%}
+
+  {%- comment -%}
+    Reviews are per product, not per template. The section's own blocks live in
+    product.json, which every product shares, so the rows come from a product
+    metafield holding a list of "review" metaobject entries, read by field key:
+    name, score, body. The blocks are the fallback, used for products whose
+    metafield is empty and anywhere the section renders off a product template.
+
+    Every page of three is rendered; the inactive ones carry `is-hidden` and the
+    pager swaps which one shows — the same approach as the how-to-apply step
+    tabs, so the copy stays authored in Liquid and readable without scripting.
+  {%- endcomment -%}
+  <div class="wrap">
+    <div class="head">
+      <div class="head-left">
+        <div class="label">{{ section.settings.label | default: "reviews" }}</div>
+        <div class="rv-rating">
+          <span class="star">★</span> {{ section.settings.rating | default: "5.0 Rating" }}<br>
+          {%- liquid
+            assign review_count = section.settings.review_count | strip
+            if review_count == blank
+              assign review_count = total
+            endif
+            assign review_count_num = review_count | plus: 0
+          -%}
+          {{ review_count }} customer review{% unless review_count_num == 1 %}s{% endunless %}
+        </div>
+        {%- comment -%}
+          Three states. A `write_url` still wins, so the setting keeps working as
+          the link it was; signed-out shoppers get sign-in, because the endpoint
+          takes their identity from the session and there is nothing to submit
+          without one; otherwise the label opens the form below.
+        {%- endcomment -%}
+        {%- if section.settings.write_url != blank -%}
+          <a class="cta write u" href="{{ section.settings.write_url }}">{{ section.settings.write_text | default: "WRITE A REVIEW" }}</a>
+        {%- elsif can_write -%}
+          <button type="button"
+                  class="cta write u"
+                  data-rv-open
+                  aria-expanded="false"
+                  aria-controls="rv-form-{{ section.id }}">{{ section.settings.write_text | default: "WRITE A REVIEW" }}</button>
+        {%- elsif product != blank -%}
+          {%- comment -%}
+            `storefront_login_url` rather than a hand-built
+            `/account/login?return_url=…`: it is the route this theme already
+            signs in with (`snippets/account-actions.liquid:34`), it resolves to
+            whichever customer-accounts mode the shop runs, and it returns the
+            shopper to the page they left on its own. The editor guard that
+            snippet carries is not needed here — design mode satisfies
+            `can_write` above, so this branch is unreachable in the editor.
+          {%- endcomment -%}
+          <a class="cta write u" href="{{ routes.storefront_login_url }}">{{ section.settings.form_signed_out_text | default: "SIGN IN TO WRITE A REVIEW" }}</a>
+        {%- endif -%}
+        <div style="margin-top:8px">
+          <a class="flash-cta" href="{{ allreviews_url }}">{{ section.settings.allreviews_text | default: "READ ALL REVIEWS" }} <span class="cta-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      {%- comment -%}
+        Kept in the markup even at one page, where both arrows are simply
+        disabled — the pager is part of the drawn header, not a control that
+        appears and disappears.
+      {%- endcomment -%}
+      <div class="pager" data-reviews-pager>
+        <a class="prev pagination-arrow-trigger reviews__disabled"
+           href="#"
+           data-reviews-prev
+           aria-disabled="true"><span class="cta-arrow pagination-arrow--previous" aria-hidden="true">←</span> PREVIOUS</a>
+        <a class="next pagination-arrow-trigger{% if pages <= 1 %} reviews__disabled{% endif %}"
+           href="#"
+           data-reviews-next
+           {% if pages <= 1 %}aria-disabled="true"{% endif %}>NEXT <span class="cta-arrow" aria-hidden="true">→</span></a>
+        <span class="count"><span data-reviews-current>1</span>/{{ pages | at_least: 1 }}</span>
+      </div>
+    </div>
+
+    {%- comment -%}
+      Write-a-review form, hidden until the label above is pressed.
+
+      The storefront cannot write metaobjects — metaobject mutations live only in
+      the Admin API — so the form hands JSON to an endpoint that holds the Admin
+      credential. That endpoint wants to be an app proxy subpath: the request is
+      then same-origin, and Shopify signs it with the shopper's own identity.
+
+        POST <endpoint>                        <- multipart/form-data
+          { product_id, product_handle, rating: 1-5, name, body,
+            opened_at: <ms epoch, stamped when the form opened>,
+            website: "",                       <- honeypot; filled means a bot
+            image: <optional JPEG/PNG/WebP, 5 MB max> }
+          200 { ok: true }
+          403 { ok: false, code: "not_logged_in" | "not_verified_buyer" | "already_reviewed" }
+          422 { ok: false, code: "invalid", field: "rating" | "name" | "body" | "image" }
+          429 { ok: false, code: "rate_limited" }
+          502 { ok: false, code: "upload_failed" }
+
+        GET <endpoint>?product_id=…            <- eligibility, same shapes, asked
+                                                  on open so nobody writes a
+                                                  review they cannot leave
+
+      Only the endpoint can be trusted, so it MUST verify the app proxy
+      signature, read the shopper from `logged_in_customer_id` and never from the
+      payload, confirm a paid order containing product_id, refuse a second review
+      for the same customer and product, and create the entry with publishable
+      status DRAFT. Everything below is a courtesy to the shopper, not a defence.
+    {%- endcomment -%}
+    {%- if can_write -%}
+      <form class="rv-form"
+            id="rv-form-{{ section.id }}"
+            novalidate
+            hidden
+            data-rv-form
+            data-endpoint="{{ section.settings.review_endpoint | escape }}"
+            data-success="{{ section.settings.form_success | escape }}"
+            data-ineligible="{{ section.settings.form_ineligible | escape }}">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="product_handle" value="{{ product.handle }}">
+        <input type="hidden" name="opened_at" value="" data-rv-opened>
+        <div class="rv-hp" aria-hidden="true">
+          <label for="rv-{{ section.id }}-website">Website</label>
+          <input type="text" id="rv-{{ section.id }}-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="rv-col-meta">
+          <div>
+            <label class="rv-label" for="rv-{{ section.id }}-name">{{ section.settings.form_name_label | default: "Name" }}</label>
+            <input type="text"
+                   id="rv-{{ section.id }}-name"
+                   name="name"
+                   value="{{ customer.name | strip | escape }}"
+                   maxlength="60"
+                   autocomplete="name"
+                   required>
+          </div>
+          <fieldset>
+            <legend>{{ section.settings.form_rating_label | default: "Rating" }}</legend>
+            <div class="rv-stars-in" data-rv-stars>
+              {%- for i in (1..5) -%}
+                <input type="radio" id="rv-{{ section.id }}-r{{ i }}" name="rating" value="{{ i }}" required>
+                <label for="rv-{{ section.id }}-r{{ i }}"><span class="star" aria-hidden="true">★</span><span class="rv-vh">{{ i }} out of 5</span></label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="rv-col-body">
+          <div>
+            <label class="rv-label" for="rv-{{ section.id }}-body">{{ section.settings.form_body_label | default: "Your review" }}</label>
+            <textarea id="rv-{{ section.id }}-body" name="body" rows="5" maxlength="1000" required></textarea>
+          </div>
+          <div class="rv-image">
+            <input type="file"
+                   id="rv-{{ section.id }}-image"
+                   name="image"
+                   accept="image/jpeg,image/png,image/webp"
+                   aria-describedby="rv-{{ section.id }}-image-file"
+                   data-rv-image>
+            <label class="cta u rv-attach" for="rv-{{ section.id }}-image">{{ section.settings.form_image_label | default: "ATTACH AN IMAGE" }}</label>
+            <span class="rv-file" id="rv-{{ section.id }}-image-file" data-rv-file>{{ section.settings.form_image_hint | default: "Optional. JPG, PNG or WebP, up to 5 MB." }}</span>
+            <button type="button" class="u rv-remove" hidden data-rv-remove>{{ section.settings.form_image_remove | default: "REMOVE" }}</button>
+          </div>
+          <div class="rv-actions">
+            <button type="submit" class="cta u rv-submit">{{ section.settings.form_submit_text | default: "SUBMIT" }} <span class="cta-arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="cta u rv-cancel" data-rv-cancel>{{ section.settings.form_cancel_text | default: "CANCEL" }}</button>
+          </div>
+          <div class="rv-status" role="status" aria-live="polite" data-rv-status></div>
+        </div>
+      </form>
+    {%- endif -%}
+
+    {%- comment -%}
+      One pass over the reviews, opening a page wrapper on every third one and
+      closing it on the third or the last. Indexing the collection instead
+      (`source[idx]`) reads as the obvious way to do this, but a metafield list
+      value only supports `size` and iteration — `mf_reviews[3]` came back nil
+      and every row silently rendered its placeholder defaults.
+    {%- endcomment -%}
+    {%- if mf_reviews != blank -%}
+      {%- assign source = mf_reviews -%}
+    {%- else -%}
+      {%- assign source = section.blocks -%}
+    {%- endif -%}
+
+    {%- assign last_slot = per_page | minus: 1 -%}
+    {%- for item in source -%}
+      {%- assign slot = forloop.index0 | modulo: per_page -%}
+      {%- if slot == 0 -%}
+        {%- assign page_no = forloop.index0 | divided_by: per_page | plus: 1 -%}
+        <div class="reviews__page{% unless page_no == 1 %} is-hidden{% endunless %}"
+             data-reviews-page="{{ page_no }}">
+      {%- endif -%}
+
+      {%- if mf_reviews != blank -%}
+        {% render 'fiab-review-row',
+           name: item.name.value,
+           score: item.score.value,
+           body: item.body.value,
+           image: item.image.value %}
+      {%- else -%}
+        {% render 'fiab-review-row',
+           name: item.settings.name,
+           score: item.settings.score,
+           body: item.settings.body,
+           shopify_attributes: item.shopify_attributes %}
+      {%- endif -%}
+
+      {%- if slot == last_slot or forloop.last -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <script>
+    (function () {
+      var root = document.querySelector('.reviews-{{ section.id }}');
+      if (!root) return;
+
+      var pages = root.querySelectorAll('[data-reviews-page]');
+      if (pages.length < 2) return;
+
+      var prev = root.querySelector('[data-reviews-prev]');
+      var next = root.querySelector('[data-reviews-next]');
+      var count = root.querySelector('[data-reviews-current]');
+      var at = 0;
+
+      function disable(link, off) {
+        if (!link) return;
+        link.classList.toggle('reviews__disabled', off);
+        if (off) {
+          link.setAttribute('aria-disabled', 'true');
+        } else {
+          link.removeAttribute('aria-disabled');
+        }
+      }
+
+      /* No wrap-around, matching the how-to-apply steps: the arrow at the end
+         of the run goes dim rather than cycling back. */
+      function show(n) {
+        if (n < 0 || n >= pages.length || n === at) return;
+
+        pages[at].classList.add('is-hidden');
+        at = n;
+
+        var page = pages[at];
+        page.classList.remove('is-hidden');
+        /* The fade is carried by a class the script adds, so the first page
+           does not animate on load — going from `display: none` back to flow
+           is what restarts the animation. */
+        page.classList.add('is-entering');
+        page.addEventListener('animationend', function done() {
+          page.classList.remove('is-entering');
+          page.removeEventListener('animationend', done);
+        });
+
+        if (count) count.textContent = at + 1;
+        disable(prev, at === 0);
+        disable(next, at === pages.length - 1);
+      }
+
+      root.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        var back = e.target.closest('[data-reviews-prev]');
+        var on = e.target.closest('[data-reviews-next]');
+        if (!back && !on) return;
+        /* The arrows are <a href="#">, and that hash would send the reader to
+           the top of the document. */
+        e.preventDefault();
+        show(back ? at - 1 : at + 1);
+      });
+    })();
+
+    /* The form, kept in its own pass so it and the pager can be read — and
+       removed — without reference to each other. */
+    (function () {
+      var root = document.querySelector('.reviews-{{ section.id }}');
+      if (!root) return;
+
+      var form = root.querySelector('[data-rv-form]');
+      var trigger = root.querySelector('[data-rv-open]');
+      if (!form || !trigger) return;
+
+      var status = form.querySelector('[data-rv-status]');
+      var stars = form.querySelector('[data-rv-stars]');
+      var openedAt = form.querySelector('[data-rv-opened]');
+      var cancel = form.querySelector('[data-rv-cancel]');
+      var submit = form.querySelector('.rv-submit');
+      var imageInput = form.querySelector('[data-rv-image]');
+      var fileLabel = form.querySelector('[data-rv-file]');
+      var removeImage = form.querySelector('[data-rv-remove]');
+      var fileHint = fileLabel ? fileLabel.textContent : '';
+      var IMAGE_MAX = 5 * 1024 * 1024;
+      var IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+      var endpoint = form.dataset.endpoint;
+      var productId = form.elements.product_id ? form.elements.product_id.value : '';
+
+      /* The two a merchant will want to word are settings; the rest are states
+         nobody should reach often enough to justify a field in the editor. */
+      var messages = {
+        not_logged_in: 'Please sign in to write a review.',
+        not_verified_buyer: form.dataset.ineligible,
+        already_reviewed: 'You have already reviewed this product.',
+        invalid: 'Please check your review and try again.',
+        rate_limited: 'Too many submissions just now. Please try again later.',
+        upload_failed: 'Your image could not be uploaded. Please try again, or remove it.',
+        image: 'Please attach a JPG, PNG or WebP image under 5 MB.',
+        network: 'Network error. Please try again.'
+      };
+
+      /* Shows the chosen file's name in place of the hint, and the way to take
+         it back off. Also run after reset, which empties the input silently. */
+      function syncImage() {
+        if (!imageInput) return;
+        var file = imageInput.files && imageInput.files[0];
+        if (fileLabel) fileLabel.textContent = file ? file.name : fileHint;
+        if (removeImage) removeImage.hidden = !file;
+      }
+
+      if (imageInput) {
+        imageInput.addEventListener('change', function () {
+          var file = imageInput.files && imageInput.files[0];
+          /* `accept` only filters the picker; a drag-in or "All files" can
+             still hand over anything. The endpoint checks the bytes as well. */
+          if (file && (IMAGE_TYPES.indexOf(file.type) === -1 || file.size > IMAGE_MAX)) {
+            imageInput.value = '';
+            setStatus(messages.image, true);
+          } else {
+            setStatus('');
+          }
+          syncImage();
+        });
+      }
+      if (removeImage) {
+        removeImage.addEventListener('click', function () {
+          imageInput.value = '';
+          syncImage();
+          imageInput.focus();
+        });
+      }
+
+      function setStatus(message, isError) {
+        if (!status) return;
+        status.textContent = message || '';
+        status.classList.toggle('is-error', !!isError);
+      }
+
+      /* Everything but the way out, so a shopper who is told they cannot review
+         this product is not then stuck with the form open. */
+      function lock(code) {
+        setStatus(messages[code] || 'Reviews are not open on this product right now.', true);
+        Array.prototype.forEach.call(form.elements, function (el) {
+          if (el !== cancel) el.disabled = true;
+        });
+      }
+
+      async function talk(method, payload) {
+        var url = endpoint;
+        var init = { method: method, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+        if (method === 'GET') {
+          url += (url.indexOf('?') === -1 ? '?' : '&') + 'product_id=' + encodeURIComponent(productId);
+        } else {
+          /* FormData so an image can travel with the text. No Content-Type
+             header: the browser writes it, boundary included. */
+          init.body = payload;
+        }
+
+        var res;
+        try {
+          res = await fetch(url, init);
+        } catch (err) {
+          return { ok: false, code: 'network' };
+        }
+
+        var data = {};
+        try { data = await res.json(); } catch (err) { /* body need not be JSON */ }
+        return { ok: res.ok && data.ok !== false, code: data.code, field: data.field };
+      }
+
+      /* Asked once, on first open. Eligibility is the endpoint's call — it is
+         the only side that can see the shopper's orders — and a failure to
+         answer leaves the form usable, since the submit will report the truth. */
+      var probed = false;
+      async function probe() {
+        if (probed || !endpoint) return;
+        probed = true;
+        var out = await talk('GET');
+        if (!out.ok && out.code !== 'network') lock(out.code);
+      }
+
+      function setOpen(on) {
+        form.hidden = !on;
+        trigger.setAttribute('aria-expanded', on ? 'true' : 'false');
+
+        if (!on) {
+          trigger.focus();
+          return;
+        }
+
+        /* Stamped on open rather than on submit, so the endpoint can tell a
+           shopper who spent a minute writing from a bot that posted instantly. */
+        if (openedAt) openedAt.value = String(Date.now());
+        form.classList.add('is-entering');
+        if (form.elements.name) form.elements.name.focus();
+        probe();
+      }
+
+      form.addEventListener('animationend', function () {
+        form.classList.remove('is-entering');
+      });
+
+      trigger.addEventListener('click', function () { setOpen(form.hidden); });
+      if (cancel) cancel.addEventListener('click', function () { setOpen(false); });
+      form.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setOpen(false);
+      });
+
+      if (stars) {
+        stars.addEventListener('change', function () {
+          var picked = stars.querySelector('input:checked');
+          if (picked) stars.dataset.rating = picked.value;
+        });
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        var rating = form.querySelector('input[name="rating"]:checked');
+        var name = form.elements.name;
+        var body = form.elements.body;
+
+        if (!rating) { setStatus('Please choose a rating.', true); return; }
+        if (!name.value.trim()) { setStatus('Please add your name.', true); name.focus(); return; }
+        if (body.value.trim().length < 20) { setStatus('Please write at least a sentence.', true); body.focus(); return; }
+        if (!endpoint) { setStatus('Review endpoint is not set.', true); return; }
+
+        submit.disabled = true;
+
+        var payload = new FormData();
+        payload.append('product_id', productId);
+        payload.append('product_handle', form.elements.product_handle ? form.elements.product_handle.value : '');
+        payload.append('rating', rating.value);
+        payload.append('name', name.value.trim());
+        payload.append('body', body.value.trim());
+        payload.append('opened_at', String(Number(openedAt && openedAt.value) || 0));
+        payload.append('website', form.elements.website ? form.elements.website.value : '');
+        var image = imageInput && imageInput.files && imageInput.files[0];
+        if (image) payload.append('image', image, image.name);
+
+        setStatus(image ? 'Uploading your image…' : 'Submitting…');
+        var out = await talk('POST', payload);
+
+        submit.disabled = false;
+
+        if (out.ok) {
+          form.reset();
+          syncImage();
+          /* `reset()` empties the stamp too, and the form stays open behind the
+             thank-you, so a second attempt would otherwise post a zero. */
+          if (openedAt) openedAt.value = String(Date.now());
+          if (stars) stars.removeAttribute('data-rating');
+          setStatus(form.dataset.success);
+          return;
+        }
+
+        if (out.code === 'not_verified_buyer' || out.code === 'already_reviewed') {
+          lock(out.code);
+          return;
+        }
+        if (out.code === 'invalid' && out.field === 'image') {
+          setStatus(messages.image, true);
+          return;
+        }
+        setStatus(messages[out.code] || 'That did not go through. Please try again.', true);
+      });
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "PDP - Reviews",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Section label", "default": "reviews" },
+    { "type": "text", "id": "rating", "label": "Rating text", "default": "5.0 Rating" },
+    { "type": "text", "id": "review_count", "label": "Number of reviews" },
+    { "type": "text", "id": "write_text", "label": "Write-a-review text", "default": "WRITE A REVIEW" },
+    { "type": "url", "id": "write_url", "label": "Write-a-review URL",
+      "info": "Leave empty to open the form below in place. A URL here turns the label back into a plain link and hides the form." },
+    { "type": "text", "id": "allreviews_text", "label": "Read-all-reviews text", "default": "READ ALL REVIEWS" },
+    { "type": "url", "id": "allreviews_url", "label": "Read-all-reviews fallback link" },
+    { "type": "header", "content": "Write-a-review form" },
+    {
+      "type": "paragraph",
+      "content": "Opens inside this section when the label is pressed, and only for a signed-in shopper on a product page. Submissions go to the endpoint below, which is what actually creates the review entry — the storefront cannot write metaobjects itself. Until an endpoint is set the form opens but will not send."
+    },
+    { "type": "text", "id": "review_endpoint", "label": "Submission endpoint",
+      "info": "Same-origin path to the app proxy holding the Admin credential, e.g. \"/apps/reviews\"." },
+    { "type": "text", "id": "form_name_label", "label": "Name field label", "default": "Name" },
+    { "type": "text", "id": "form_rating_label", "label": "Rating field label", "default": "Rating" },
+    { "type": "text", "id": "form_body_label", "label": "Review field label", "default": "Your review" },
+    { "type": "text", "id": "form_image_label", "label": "Attach-image text", "default": "ATTACH AN IMAGE" },
+    { "type": "text", "id": "form_image_hint", "label": "Attach-image hint", "default": "Optional. JPG, PNG or WebP, up to 5 MB." },
+    { "type": "text", "id": "form_image_remove", "label": "Remove-image text", "default": "REMOVE" },
+    { "type": "text", "id": "form_submit_text", "label": "Submit text", "default": "SUBMIT" },
+    { "type": "text", "id": "form_cancel_text", "label": "Cancel text", "default": "CANCEL" },
+    { "type": "text", "id": "form_signed_out_text", "label": "Signed-out label", "default": "SIGN IN TO WRITE A REVIEW" },
+    { "type": "textarea", "id": "form_success", "label": "Success message",
+      "default": "Thank you. Your review has been sent for approval." },
+    { "type": "textarea", "id": "form_ineligible", "label": "Not-a-buyer message",
+      "default": "Reviews are open to customers who have bought this product." },
+    { "type": "header", "content": "Content source" },
+    {
+      "type": "paragraph",
+      "content": "Reviews are read per product from this metafield (a list of \"Review\" metaobject entries), edited in Admin under the product, three to a page. The reviews added below are only a fallback, shown for products whose metafield is empty — they are shared by every product."
+    },
+    {
+      "type": "text",
+      "id": "reviews_metafield",
+      "label": "Reviews metafield",
+      "info": "Namespace and key as they appear in Settings → Custom data, e.g. \"custom.reviews\". A bare key assumes the \"custom\" namespace.",
+      "default": "custom.reviews"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "FULL NAME" },
+        { "type": "text", "id": "score", "label": "Score", "default": "5/5" },
+        { "type": "textarea", "id": "body", "label": "Review body", "default": "Suspendisse porta ante vel augue cursus, et blandit justo fermentum. Pellentesque a lorem id lorem tristique tincidunt vitae ut orci. Sed finibus erat sit amet sapien sagittis, nec pretium tortor euismod. Vestibulum non tincidunt magna." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PDP - Reviews",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

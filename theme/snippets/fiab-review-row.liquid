@@ -1,0 +1,56 @@
+{%- doc -%}
+  One review row inside the PDP reviews section: name, score, body.
+
+  Shared so the row markup lives in one place for the two sources the section
+  reads — the product's `review` metaobject entries and the section's own
+  fallback blocks. The five stars are decorative and fixed in the markup; the
+  score is the free text beside them.
+
+  @param {string} [name] - Reviewer name, uppercased by CSS.
+  @param {string} [score] - Free text score, e.g. "5/5".
+  @param {string} [body] - The review text.
+  @param {string} [shopify_attributes] - Editor attributes for the owning block.
+  @param {object} [image] - The entry's `image` file reference (a media_image).
+    Rendered as a square thumbnail beside the body; skipped while Shopify is
+    still processing the upload, when it has no preview yet.
+
+  @example
+  {% render 'fiab-review-row', name: block.settings.name, body: block.settings.body %}
+{%- enddoc -%}
+
+{%- comment -%}
+  All three values are escaped: they stopped being merchant-authored the moment
+  the write-a-review endpoint went in, and Liquid does not escape on output, so
+  a bare `{{ body }}` renders a shopper's markup as markup. The endpoint strips
+  tags before storing as well — this is the half that holds if anything ever
+  writes an entry without going through it.
+{%- endcomment -%}
+<article class="review" {{ shopify_attributes }}>
+  <div class="meta">
+    <div class="name">{{ name | escape | default: "FULL NAME" }}</div>
+    <div class="rv-stars"><span class="star">★★★★★</span> {{ score | escape | default: "5/5" }}</div>
+  </div>
+  <div class="body">{{ body | escape | default: "Suspendisse porta ante vel augue cursus, et blandit justo fermentum. Pellentesque a lorem id lorem tristique tincidunt vitae ut orci. Sed finibus erat sit amet sapien sagittis, nec pretium tortor euismod. Vestibulum non tincidunt magna." }}</div>
+  {%- if image.preview_image -%}
+    {%- liquid
+      assign photo_alt = image.alt | default: image.preview_image.alt
+      if photo_alt == blank and name != blank
+        assign photo_alt = 'Photo from ' | append: name
+      endif
+    -%}
+    {%- comment -%}
+      One grid column wide: ~140px at 1920 desktop, ~80px on a 375 phone. The
+      sizes mirror the section grid (12 cols, 32px margins, 16px gutters /
+      4 cols, 16px margins, 8px gutters).
+    {%- endcomment -%}
+    <div class="photo">
+      {{ image.preview_image
+        | image_url: width: 480
+        | image_tag:
+          widths: '160, 240, 320, 480',
+          sizes: '(min-width: 768px) calc((100vw - 240px) / 12), calc((100vw - 56px) / 4)',
+          loading: 'lazy',
+          alt: photo_alt }}
+    </div>
+  {%- endif -%}
+</article>

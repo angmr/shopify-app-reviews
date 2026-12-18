@@ -1,0 +1,39 @@
+name = "my-shop-reviews"
+main = "src/worker.js"
+compatibility_date = "2026-07-01"
+
+[vars]
+SHOP = "your-shop.myshopify.com"
+API_VERSION = "2026-07"
+ALLOWED_ORIGIN = "https://your-shop.example"
+
+# Test settings. See README before the store takes traffic.
+#   AUTO_PUBLISH            The entry is always appended to the product's
+#                           custom.reviews; this only sets the status it starts in.
+#                           "false" = DRAFT, invisible on the storefront until someone
+#                                     presses Publish on the entry. One-click approval.
+#                           "true"  = ACTIVE, live the moment it is submitted.
+#   REQUIRE_VERIFIED_BUYER  "true"  = only a customer with a paid order for the
+#                                     product may write. Needs a signed identity,
+#                                     so it refuses everyone until PROXY_SECRET is set.
+AUTO_PUBLISH = "false"
+REQUIRE_VERIFIED_BUYER = "false"
+RATE_PER_DAY = "5"
+
+# Secrets, set with `npx wrangler secret put <NAME>` — never in this file:
+#   CLIENT_ID      Dev Dashboard → your app → Settings → Credentials.
+#   CLIENT_SECRET  Same place. The Worker exchanges these for a 24h Admin token
+#                  itself, because since 1 Jan 2026 there is no token to copy.
+#   PROXY_SECRET   The same client secret again, but only once this is mounted as
+#                  an app proxy — it is what the signature is verified against.
+#                  Left unset, the Worker admits it has no identity to read.
+#   ADMIN_TOKEN    Only for a legacy admin-created custom app (`shpat_…`, never
+#                  expires). Set it and it wins over the exchange above.
+
+# Durable rate limiting. Create with:
+#   npx wrangler kv namespace create REVIEW_RATE
+# then paste the id below and uncomment. Without it the honeypot and the fill
+# clock are the only brakes.
+# [[kv_namespaces]]
+# binding = "REVIEW_RATE"
+# id = "…"

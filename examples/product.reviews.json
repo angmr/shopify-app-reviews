@@ -1,0 +1,31 @@
+{
+  "sections": {
+    "reviews": {
+      "type": "fiab-pdp-reviews",
+      "settings": {
+        "label": "reviews",
+        "rating": "5.0 Rating",
+        "write_text": "WRITE A REVIEW",
+        "write_url": "",
+        "allreviews_text": "READ ALL REVIEWS",
+        "allreviews_url": "",
+        "review_endpoint": "",
+        "form_name_label": "Name",
+        "form_rating_label": "Rating",
+        "form_body_label": "Your review",
+        "form_image_label": "ATTACH AN IMAGE",
+        "form_image_hint": "Optional. JPG, PNG or WebP, up to 5 MB.",
+        "form_image_remove": "REMOVE",
+        "form_submit_text": "SUBMIT",
+        "form_cancel_text": "CANCEL",
+        "form_signed_out_text": "SIGN IN TO WRITE A REVIEW",
+        "form_success": "Thank you. Your review has been sent for approval.",
+        "form_ineligible": "Reviews are open to customers who have bought this product.",
+        "reviews_metafield": "custom.reviews"
+      }
+    }
+  },
+  "order": [
+    "reviews"
+  ]
+}
