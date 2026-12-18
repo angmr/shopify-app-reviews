@@ -27,9 +27,9 @@ For local development use an ignored .dev.vars file and `npm run dev`. Local req
 
 ## Theme integration
 
-Copy the two files under theme/ to the matching sections/ and snippets/ folders of a development theme. Merge the reviews entry in examples/product.reviews.json into the existing product template's sections object and insert reviews once in its order array. Preserve all other sections. For an existing FIAB installation keep the saved settings and update only the submission endpoint.
+Copy the two files under theme/ to the matching sections/ and snippets/ folders of a development theme. Merge the reviews entry in examples/product.reviews.json into the existing product template's sections object and insert reviews once in its order array. Preserve all other sections. For an existing installation, keep the saved settings and update only the submission endpoint.
 
-Set review_endpoint to the deployed Worker URL for testing or /apps/reviews for the configured proxy. Leave write_url blank to use the form. The example uses a manual rating label. Adjust it before publishing. The count defaults to the section total. The FIAB theme supplies global fonts, --fiab-font-mono, --fiab-section-gap, CTA and pagination styles in assets/styles.css. Other themes need equivalent styles. A gallery link can target #reviews.
+Set review_endpoint to the deployed Worker URL for testing or /apps/reviews for the configured proxy. Leave write_url blank to use the form. The example uses a manual rating label. Adjust it before publishing. The count defaults to the section total. Check that your theme defines the font and spacing variables used by the reviews section and provides global styles for fonts, calls to action and pagination. A gallery link can target #reviews.
 
 ## Before accepting public submissions
 
