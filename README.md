@@ -1,4 +1,4 @@
-# FIAB Reviews
+# Shopify store Reviews
 
 Custom Shopify product reviews for the FIAB theme. A Cloudflare Worker writes reviews through the Shopify Admin API. Liquid reads published reviews from the product. This repository contains the Worker and a theme integration. Shopify app registration, store data, credentials and Cloudflare resources are managed separately.
 
