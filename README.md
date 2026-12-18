@@ -40,4 +40,4 @@ Set review_endpoint to the deployed Worker URL for testing or /apps/reviews for 
 
 ## Integration check
 
-Run `shopify theme check --path theme-live` from the parent of the complete FIAB theme after merging. Preview a product on desktop and mobile. Sign in, submit a review with at least 20 characters and an optional image, confirm it appears as a draft, publish it and reload the product. Check signed-out and ineligible customers separately when buyer verification is enabled.
+Run `shopify theme check --path theme-live` from the parent of the complete theme after merging. Preview a product on desktop and mobile. Sign in, submit a review with at least 20 characters and an optional image, confirm it appears as a draft, publish it and reload the product. Check signed-out and ineligible customers separately when buyer verification is enabled.
